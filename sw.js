@@ -1,7 +1,7 @@
 // Service Worker: hält die App-Dateien auf dem Gerät vor, damit sie auch ohne
 // Netz startet. Daten und GitHub-Aufrufe fasst er nicht an.
 // Bei jeder neuen App-Version die Nummer hochzählen.
-const VERSION = 'rs-mobil-1.1.0';
+const VERSION = 'rs-mobil-1.1.1';
 const DATEIEN = [
   './', 'index.html', 'app.css', 'manifest.webmanifest',
   'js/app.js', 'js/zustand.js', 'js/sync.js', 'js/github.js', 'js/krypto.js', 'js/db.js', 'js/format.js',
