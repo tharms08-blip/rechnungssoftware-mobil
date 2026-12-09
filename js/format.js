@@ -1,7 +1,7 @@
 // Gemeinsames Datenformat des Abgleichs (Formatversion 1).
 // Dieselben Namen und Felder benutzt das Desktop-Programm (src/mobil/format.py).
 
-export const APP_VERSION = '1.1.1';
+export const APP_VERSION = '1.1.2';
 export const FORMAT_VERSION = 1;
 export const KOPF_DATEI = 'rs-sync.json';
 export const PRUEFTEXT = 'rechnungssoftware';
