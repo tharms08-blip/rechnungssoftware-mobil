@@ -1,7 +1,7 @@
 // Gemeinsames Datenformat des Abgleichs (Formatversion 1).
 // Dieselben Namen und Felder benutzt das Desktop-Programm (src/mobil/format.py).
 
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '1.1.1';
 export const FORMAT_VERSION = 1;
 export const KOPF_DATEI = 'rs-sync.json';
 export const PRUEFTEXT = 'rechnungssoftware';
@@ -35,11 +35,10 @@ export const KATEGORIEN = [
 ];
 // Frühere Schlüssel (App 1.0) → neue
 const ALTE_KATEGORIEN = { material: 'waren', ausstattung: 'gwg', buero: 'arbeitsmittel', software: 'edv', miete: 'raum' };
-export const kategorieNeu = (k) => {
-  const n = ALTE_KATEGORIEN[k] || k;
-  return KATEGORIEN.some(([s]) => s === n) ? n : 'sonstiges';
-};
-export const kategorieName = (k) => KATEGORIEN.find(([s]) => s === kategorieNeu(k))[1];
+// Unbekannte Kategorien (von einer neueren Version am Rechner) bleiben unverändert erhalten.
+export const kategorieNeu = (k) => ALTE_KATEGORIEN[k] || k || 'sonstiges';
+export const kategorieBekannt = (k) => KATEGORIEN.some(([s]) => s === k);
+export const kategorieName = (k) => (KATEGORIEN.find(([s]) => s === kategorieNeu(k)) || [, 'Sonstiges'])[1];
 
 export const pfad = (art, id) => `${ORDNER[art]}/${id}${ENDUNG}`;
 export const idAusPfad = (p) => p.slice(p.lastIndexOf('/') + 1, -ENDUNG.length);

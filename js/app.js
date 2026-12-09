@@ -2,7 +2,7 @@
 // Angezeigte Texte werden nie als HTML eingesetzt (immer textContent) –
 // nur die festen Symbole unten kommen als SVG-Text ins Dokument.
 
-import { APP_VERSION, KATEGORIEN, KM_PAUSCHALE, kategorieName, kategorieNeu, euro, km, datumKurz, monatLang,
+import { APP_VERSION, KATEGORIEN, KM_PAUSCHALE, kategorieName, kategorieNeu, kategorieBekannt, euro, km, datumKurz, monatLang,
   heute, zahlLesen } from './format.js';
 import { Z, laden, verbunden, liste, hole, wartend, speichern, loeschen, rechnungStatus,
   belegSpeichern, ueberblick, trennen } from './zustand.js';
@@ -385,7 +385,12 @@ function blattAusgabe(id) {
   const betrag = h('input', { type: 'text', inputMode: 'decimal', placeholder: '0,00',
     value: alt ? alt.betrag.toFixed(2).replace('.', ',') : '' });
   const kategorie = h('select', {}, KATEGORIEN.map(([k, name]) => h('option', { value: k }, name)));
-  kategorie.value = kategorieNeu(alt?.kategorie || 'sonstiges');
+  const katWert = kategorieNeu(alt?.kategorie || 'sonstiges');
+  if (!kategorieBekannt(katWert)) {
+    // von einer neueren Version am Rechner – unverändert lassen, nicht zu „Sonstiges" machen
+    kategorie.append(h('option', { value: katWert }, 'Andere (am Rechner festgelegt)'));
+  }
+  kategorie.value = katWert;
   const afaHinweis = h('p', { class: 'erklaerung', hidden: kategorie.value !== 'afa' },
     'Über 800 € netto (952 € brutto) wird abgeschrieben. Die Nutzungsdauer trägst du am Rechner ein.');
   kategorie.addEventListener('change', () => { afaHinweis.hidden = kategorie.value !== 'afa'; });
