@@ -1,7 +1,7 @@
 // Gemeinsames Datenformat des Abgleichs (Formatversion 1).
 // Dieselben Namen und Felder benutzt das Desktop-Programm (src/mobil/format.py).
 
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.1.0';
 export const FORMAT_VERSION = 1;
 export const KOPF_DATEI = 'rs-sync.json';
 export const PRUEFTEXT = 'rechnungssoftware';
@@ -14,19 +14,32 @@ export const ORDNER = { fahrt: 'fahrten', ausgabe: 'ausgaben', rechnung: 'rechnu
 export const ENDUNG = '.enc';
 export const KM_PAUSCHALE = 0.30;   // € je gefahrenem Kilometer (Privatwagen)
 
+// Angelehnt an die Positionen der Anlage EÜR – dieselbe Liste wie am Rechner
+// (src/mobil/format.py).
 export const KATEGORIEN = [
-  ['material', 'Material & Waren'],
-  ['ausstattung', 'Kamera & Ausstattung'],
-  ['buero', 'Büro, Porto, Telefon'],
-  ['software', 'Software & Abos'],
-  ['werbung', 'Werbung & Webseite'],
+  ['waren', 'Waren & Material'],
+  ['fremdleistung', 'Fremdleistungen (Labor, Druckerei, Zweitfotograf)'],
+  ['gwg', 'Geräte bis 800 € netto'],
+  ['afa', 'Anschaffung über 800 € netto (Abschreibung)'],
+  ['raum', 'Raumkosten (Studio-Miete)'],
+  ['telefon', 'Telefon & Internet'],
+  ['reise', 'Reise (Übernachtung, Parken, Bahn)'],
   ['fortbildung', 'Fortbildung'],
-  ['reise', 'Reise & Verpflegung'],
-  ['versicherung', 'Versicherung & Beiträge'],
-  ['miete', 'Miete & Räume'],
+  ['beratung', 'Steuerberatung & Buchführung'],
+  ['geraetemiete', 'Geräte mieten & leasen'],
+  ['versicherung', 'Versicherungen & Beiträge'],
+  ['edv', 'Software & EDV'],
+  ['arbeitsmittel', 'Büromaterial, Porto, Fachliteratur'],
+  ['werbung', 'Werbung & Webseite'],
   ['sonstiges', 'Sonstiges'],
 ];
-export const kategorieName = (k) => (KATEGORIEN.find(([s]) => s === k) || [, 'Sonstiges'])[1];
+// Frühere Schlüssel (App 1.0) → neue
+const ALTE_KATEGORIEN = { material: 'waren', ausstattung: 'gwg', buero: 'arbeitsmittel', software: 'edv', miete: 'raum' };
+export const kategorieNeu = (k) => {
+  const n = ALTE_KATEGORIEN[k] || k;
+  return KATEGORIEN.some(([s]) => s === n) ? n : 'sonstiges';
+};
+export const kategorieName = (k) => KATEGORIEN.find(([s]) => s === kategorieNeu(k))[1];
 
 export const pfad = (art, id) => `${ORDNER[art]}/${id}${ENDUNG}`;
 export const idAusPfad = (p) => p.slice(p.lastIndexOf('/') + 1, -ENDUNG.length);

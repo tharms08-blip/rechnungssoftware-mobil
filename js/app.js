@@ -2,7 +2,7 @@
 // Angezeigte Texte werden nie als HTML eingesetzt (immer textContent) –
 // nur die festen Symbole unten kommen als SVG-Text ins Dokument.
 
-import { APP_VERSION, KATEGORIEN, KM_PAUSCHALE, kategorieName, euro, km, datumKurz, monatLang,
+import { APP_VERSION, KATEGORIEN, KM_PAUSCHALE, kategorieName, kategorieNeu, euro, km, datumKurz, monatLang,
   heute, zahlLesen } from './format.js';
 import { Z, laden, verbunden, liste, hole, wartend, speichern, loeschen, rechnungStatus,
   belegSpeichern, ueberblick, trennen } from './zustand.js';
@@ -385,15 +385,21 @@ function blattAusgabe(id) {
   const betrag = h('input', { type: 'text', inputMode: 'decimal', placeholder: '0,00',
     value: alt ? alt.betrag.toFixed(2).replace('.', ',') : '' });
   const kategorie = h('select', {}, KATEGORIEN.map(([k, name]) => h('option', { value: k }, name)));
-  kategorie.value = alt?.kategorie || 'sonstiges';
+  kategorie.value = kategorieNeu(alt?.kategorie || 'sonstiges');
+  const afaHinweis = h('p', { class: 'erklaerung', hidden: kategorie.value !== 'afa' },
+    'Über 800 € netto (952 € brutto) wird abgeschrieben. Die Nutzungsdauer trägst du am Rechner ein.');
+  kategorie.addEventListener('change', () => { afaHinweis.hidden = kategorie.value !== 'afa'; });
   const notiz = h('textarea', { value: alt?.notiz || '', placeholder: 'optional', maxLength: 1000 });
   const fehler = h('p', { class: 'fehlertext', hidden: true });
 
   const vorschau = h('img', { alt: 'Belegfoto', hidden: true });
+  const pdfHinweis = h('p', { class: 'klein', hidden: true }, '📄 PDF-Beleg – am Rechner ansehen');
   const zeigen = (puffer) => {
     if (vorschau.src) URL.revokeObjectURL(vorschau.src);
-    vorschau.hidden = !puffer;
-    if (puffer) vorschau.src = bildAdresse(puffer);
+    const pdf = !!puffer && new Uint8Array(puffer.slice(0, 4)).every((b, i) => b === [0x25, 0x50, 0x44, 0x46][i]);
+    vorschau.hidden = !puffer || pdf;
+    pdfHinweis.hidden = !pdf;
+    if (puffer && !pdf) vorschau.src = bildAdresse(puffer);
     entfernen.hidden = !puffer;
   };
   const gewaehlt = async (ev) => {
@@ -417,8 +423,9 @@ function blattAusgabe(id) {
   blatt(alt ? 'Ausgabe' : 'Neue Ausgabe', [
     h('div', { class: 'felder' },
       feld('Datum', datum), feld('Wofür', bezeichnung), feld('Betrag in €', betrag), feld('Kategorie', kategorie)),
+    afaHinweis,
     h('div', { class: 'felder' },
-      h('div', { class: 'beleg' }, vorschau,
+      h('div', { class: 'beleg' }, vorschau, pdfHinweis,
         h('div', { class: 'tasten' },
           kamera, h('label', { class: 'taste', for: 'f-kamera' }, symbol('kamera'), 'Beleg fotografieren'),
           mediathek, h('label', { class: 'taste leise', for: 'f-mediathek' }, symbol('bild'), 'Aus Fotos wählen'))),
