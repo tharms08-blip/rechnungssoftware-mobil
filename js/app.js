@@ -252,7 +252,7 @@ function seiteAusgaben() {
   return nachMonat(ausgaben, (a) => h('button', { class: 'zeile', onclick: () => blattAusgabe(a.id) },
     h('div', { class: 'mitte' },
       h('div', { class: 'titel' }, a.bezeichnung || 'Ausgabe'),
-      h('div', { class: 'unter' }, `${datumKurz(a.datum)} · ${kategorieName(a.kategorie)}`)),
+      h('div', { class: 'unter' }, `${datumKurz(a.datum)} · ${a.erstattung_zu ? '↩ Erstattung' : kategorieName(a.kategorie)}`)),
     h('div', { class: 'rechts' },
       h('div', { class: 'titel zahl' }, euro(a.betrag)),
       h('div', { class: 'unter' }, a.beleg ? [symbol('kamera'), 'Beleg'] : 'ohne Beleg'))), summe);
@@ -375,6 +375,18 @@ const bildAdresse = (puffer) => URL.createObjectURL(new Blob([puffer], { type: '
 
 function blattAusgabe(id) {
   const alt = id ? hole('ausgabe', id) : null;
+  if (alt?.erstattung_zu) {
+    // Erstattungen (Teil zurückgeschickt) werden am Rechner erfasst und bearbeitet.
+    const zu = hole('ausgabe', alt.erstattung_zu);
+    blatt('Erstattung', [
+      h('section', { class: 'karte' },
+        h('p', { class: 'klein' }, `↩ ${alt.bezeichnung || 'Erstattung'}`),
+        h('p', { class: 'gross zahl' }, euro(alt.betrag)),
+        h('p', { class: 'klein' }, `am ${datumKurz(alt.datum)}` + (zu ? ` · zu „${zu.bezeichnung}“ vom ${datumKurz(zu.datum)}` : ''))),
+      h('p', { class: 'erklaerung' }, 'Erstattungen werden am Rechner erfasst und bearbeitet.'),
+    ]);
+    return;
+  }
   const ausgaben = liste('ausgabe');
   let belegId = alt?.beleg || null;
   let neuesBild = null;              // frisch aufgenommen, noch nicht gespeichert
